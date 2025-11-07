@@ -11,7 +11,28 @@
   global.__CLASSIC_HAS_CONSTRUCTOR__ = HAS_CONSTRUCTOR;
   global.__CLASSIC_OWN_CLASSES__ = OWN_CLASSES;
 
-  const _Ember = typeof require === 'function' && typeof require.has === 'function' && require.has('ember') ? require('ember').default : Ember;
+  // Helper to safely require a module with fallback
+  const safeRequire = (moduleName) => require.has(moduleName) ? require(moduleName).default : undefined;
+
+  // Import classes directly from their modules to avoid barrel file deprecations
+  // Fall back to global Ember if require is not available
+  const _Ember = (typeof require === 'function' && typeof require.has === 'function') ? {
+    Application: safeRequire('@ember/application'),
+    AutoLocation: safeRequire('@ember/routing/auto-location'),
+    Component: safeRequire('@ember/component'),
+    Controller: safeRequire('@ember/controller'),
+    CoreObject: safeRequire('@ember/object'),
+    HashLocation: safeRequire('@ember/routing/hash-location'),
+    Helper: safeRequire('@ember/component/helper'),
+    HistoryLocation: safeRequire('@ember/routing/history-location'),
+    Location: safeRequire('@ember/routing/location'),
+    NoneLocation: safeRequire('@ember/routing/none-location'),
+    Object: safeRequire('@ember/object'),
+    ObjectProxy: safeRequire('@ember/object/proxy'),
+    Route: safeRequire('@ember/routing/route'),
+    Router: safeRequire('@ember/routing/router'),
+    Service: safeRequire('@ember/service'),
+  } : Ember;
 
   IS_PERMA_CLASSIC.set(_Ember.Object, true);
   IS_PERMA_CLASSIC.set(_Ember.Component, true);
